@@ -1,0 +1,19 @@
+{
+  "about": "The Original setup's participant: Orbit's own continuity router, at the commit orbit.json pins, installed by manage.py orbit. Its script is a path in Orbit, not in paired-bench, which holds the cases alone. Its strategy is the strategy option's.",
+  "agents": {
+    "continuity-strategy": {
+      "key": "continuity-strategy",
+      "label": "Orbit continuity strategy",
+      "summary": "Orbit's own router: for each request, the conversation it continues, new, or clarify.",
+      "models": [
+        "typesafe/jev-1.14"
+      ],
+      "start": {
+        "driver": {
+          "agent": "continuity_strategy",
+          "script": "services/agent_bridge/src/orbit_bridge/continuity_strategy/strategy.py"
+        }
+      }
+    }
+  }
+}

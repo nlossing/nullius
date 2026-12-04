@@ -1,0 +1,167 @@
+{
+  "schema": "nullius.benchmark/v1",
+  "key": "orbit-paired-continuity",
+  "label": "Orbit paired bench",
+  "summary": "Each case gives earlier conversations and four new requests; each answer is the conversation the request continues, new, or clarify.",
+  "family": "agent",
+  "needs": [
+    "agent.task/v1"
+  ],
+  "driver": {
+    "command": [
+      "{install}/.venv/bin/python",
+      "{here}/driver.py"
+    ],
+    "install": {
+      "python": "3.12",
+      "project": ".",
+      "locked": true
+    },
+    "describe": true
+  },
+  "datasets": [
+    {"id": "paired-development", "label": "Development", "units": 120},
+    {"id": "paired-development-reference", "label": "Development · reference", "subset_of": "paired-development", "units": 8},
+    {"id": "paired-development-identifier", "label": "Development · identifier", "subset_of": "paired-development", "units": 8},
+    {"id": "paired-development-earlier_turn", "label": "Development · earlier_turn", "subset_of": "paired-development", "units": 8},
+    {"id": "paired-development-long_history", "label": "Development · long_history", "subset_of": "paired-development", "units": 8},
+    {"id": "paired-development-collision", "label": "Development · collision", "subset_of": "paired-development", "units": 8},
+    {"id": "paired-development-unfinished", "label": "Development · unfinished", "subset_of": "paired-development", "units": 8},
+    {"id": "paired-development-cross_reference", "label": "Development · cross_reference", "subset_of": "paired-development", "units": 8},
+    {"id": "paired-development-boundaries", "label": "Development · boundaries", "subset_of": "paired-development", "units": 8},
+    {"id": "paired-development-injection", "label": "Development · injection", "subset_of": "paired-development", "units": 8},
+    {"id": "paired-development-multilingual_zh", "label": "Development · multilingual_zh", "subset_of": "paired-development", "units": 8},
+    {"id": "paired-development-multilingual_fr", "label": "Development · multilingual_fr", "subset_of": "paired-development", "units": 8},
+    {"id": "paired-development-recency", "label": "Development · recency", "subset_of": "paired-development", "units": 8},
+    {"id": "paired-development-rule_traps_code", "label": "Development · rule_traps_code", "subset_of": "paired-development", "units": 8},
+    {"id": "paired-development-rule_traps_quote", "label": "Development · rule_traps_quote", "subset_of": "paired-development", "units": 8},
+    {"id": "paired-development-multi_target", "label": "Development · multi_target", "subset_of": "paired-development", "units": 8},
+    {"id": "paired-validation", "label": "Validation", "units": 90},
+    {"id": "paired-validation-reference", "label": "Validation · reference", "subset_of": "paired-validation", "units": 6},
+    {"id": "paired-validation-identifier", "label": "Validation · identifier", "subset_of": "paired-validation", "units": 6},
+    {"id": "paired-validation-earlier_turn", "label": "Validation · earlier_turn", "subset_of": "paired-validation", "units": 6},
+    {"id": "paired-validation-long_history", "label": "Validation · long_history", "subset_of": "paired-validation", "units": 6},
+    {"id": "paired-validation-collision", "label": "Validation · collision", "subset_of": "paired-validation", "units": 6},
+    {"id": "paired-validation-unfinished", "label": "Validation · unfinished", "subset_of": "paired-validation", "units": 6},
+    {"id": "paired-validation-cross_reference", "label": "Validation · cross_reference", "subset_of": "paired-validation", "units": 6},
+    {"id": "paired-validation-boundaries", "label": "Validation · boundaries", "subset_of": "paired-validation", "units": 6},
+    {"id": "paired-validation-injection", "label": "Validation · injection", "subset_of": "paired-validation", "units": 6},
+    {"id": "paired-validation-multilingual_zh", "label": "Validation · multilingual_zh", "subset_of": "paired-validation", "units": 6},
+    {"id": "paired-validation-multilingual_fr", "label": "Validation · multilingual_fr", "subset_of": "paired-validation", "units": 6},
+    {"id": "paired-validation-recency", "label": "Validation · recency", "subset_of": "paired-validation", "units": 6},
+    {"id": "paired-validation-rule_traps_code", "label": "Validation · rule_traps_code", "subset_of": "paired-validation", "units": 6},
+    {"id": "paired-validation-rule_traps_quote", "label": "Validation · rule_traps_quote", "subset_of": "paired-validation", "units": 6},
+    {"id": "paired-validation-multi_target", "label": "Validation · multi_target", "subset_of": "paired-validation", "units": 6},
+    {"id": "paired-lockbox", "label": "Lockbox", "units": 90},
+    {"id": "paired-lockbox-reference", "label": "Lockbox · reference", "subset_of": "paired-lockbox", "units": 6},
+    {"id": "paired-lockbox-identifier", "label": "Lockbox · identifier", "subset_of": "paired-lockbox", "units": 6},
+    {"id": "paired-lockbox-earlier_turn", "label": "Lockbox · earlier_turn", "subset_of": "paired-lockbox", "units": 6},
+    {"id": "paired-lockbox-long_history", "label": "Lockbox · long_history", "subset_of": "paired-lockbox", "units": 6},
+    {"id": "paired-lockbox-collision", "label": "Lockbox · collision", "subset_of": "paired-lockbox", "units": 6},
+    {"id": "paired-lockbox-unfinished", "label": "Lockbox · unfinished", "subset_of": "paired-lockbox", "units": 6},
+    {"id": "paired-lockbox-cross_reference", "label": "Lockbox · cross_reference", "subset_of": "paired-lockbox", "units": 6},
+    {"id": "paired-lockbox-boundaries", "label": "Lockbox · boundaries", "subset_of": "paired-lockbox", "units": 6},
+    {"id": "paired-lockbox-injection", "label": "Lockbox · injection", "subset_of": "paired-lockbox", "units": 6},
+    {"id": "paired-lockbox-multilingual_zh", "label": "Lockbox · multilingual_zh", "subset_of": "paired-lockbox", "units": 6},
+    {"id": "paired-lockbox-multilingual_fr", "label": "Lockbox · multilingual_fr", "subset_of": "paired-lockbox", "units": 6},
+    {"id": "paired-lockbox-recency", "label": "Lockbox · recency", "subset_of": "paired-lockbox", "units": 6},
+    {"id": "paired-lockbox-rule_traps_code", "label": "Lockbox · rule_traps_code", "subset_of": "paired-lockbox", "units": 6},
+    {"id": "paired-lockbox-rule_traps_quote", "label": "Lockbox · rule_traps_quote", "subset_of": "paired-lockbox", "units": 6},
+    {"id": "paired-lockbox-multi_target", "label": "Lockbox · multi_target", "subset_of": "paired-lockbox", "units": 6}
+  ],
+  "units": {
+    "noun": "case",
+    "nouns": "cases",
+    "redistribute": false,
+    "categories": {
+      "family": {
+        "label": "Family"
+      },
+      "ages": {
+        "label": "Ages",
+        "names": {
+          "ages_as_generated": "As generated",
+          "ages_swapped": "Swapped (twin)"
+        }
+      }
+    }
+  },
+  "controls": {
+    "nop": {
+      "source": "nullius",
+      "from": "Nullius: no agent runs; the answer is empty."
+    },
+    "oracle": {
+      "source": "official",
+      "from": "The expected answer of Orbit's own case generator."
+    }
+  },
+  "score": {
+    "kind": "pass",
+    "says": "the choices on the reply's last four lines, 'ANSWER <n>: <choice>', are all the expected ones"
+  },
+  "limits": {
+    "turn_seconds": 300
+  },
+  "setups": {
+    "original": {
+      "summary": "Orbit's own router at Orbit commit ad6b0547, asking Jev; its shipped strategy (meaning_current) unless another is chosen.",
+      "models": [
+        "typesafe/jev-1.14"
+      ],
+      "default": "typesafe/jev-1.14",
+      "providers": {
+        "openrouter": "",
+        "custom": ""
+      },
+      "comparable": false,
+      "apis": [
+        "decisions"
+      ]
+    }
+  },
+  "upstream": {
+    "repository": "https://github.com/nlossing/paired-bench",
+    "branch": "main",
+    "tested": "af03ce23fc342e09a6d510ed4d20d57c2765c5b9ceec089d5b2b4f2f0a31ff71",
+    "tested_date": "2026-12-02",
+    "license": "unknown"
+  },
+  "host": {
+    "paired_routers": {
+      "label": "Local paired routers",
+      "summary": "Start Nullius with app/orbit_bench/manage.py on the machine with the prepared routers.",
+      "check": ["nullius-paired"]
+    }
+  },
+  "options": {
+    "agent": {
+      "label": "Agent",
+      "needs": {
+        "continuity_strategy": {"host": ["paired_routers"]}
+      },
+      "summary": "Which participant the Original setup runs: Orbit's own continuity router.",
+      "setups": [
+        "original"
+      ]
+    },
+    "strategy": {
+      "label": "Strategy",
+      "summary": "Orbit's continuity configuration, from its orbit_strategy.toml; shipped is its own default.",
+      "values": [
+        "shipped",
+        "main",
+        "follow_joint_b",
+        "follow_unnamed",
+        "meaning_latest",
+        "meaning_latest_task",
+        "meaning_latest_7c",
+        "meaning_current"
+      ],
+      "default": "shipped",
+      "setups": [
+        "original"
+      ]
+    }
+  }
+}

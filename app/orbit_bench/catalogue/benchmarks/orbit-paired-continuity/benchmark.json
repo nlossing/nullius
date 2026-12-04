@@ -1,0 +1,63 @@
+{
+  "key": "orbit-paired-continuity",
+  "title": "Orbit paired bench",
+  "category": "Personal assistance",
+  "domain": "Deciding whether a request continues an earlier conversation, starts new work, or needs a question.",
+  "scoring": "Correct requests per case (all four required to pass)",
+  "harness": [
+    "standard"
+  ],
+  "origin": "community",
+  "good_to_know": [
+    "A case is four requests asked of one history: two continue a conversation, one is new work and one needs a question.",
+    "A case is solved when all four choices are right, as paired-bench's group consistency counts it; Orbit's main score is balanced accuracy over single requests, a different number."
+  ],
+  "upstream_limitations": [
+    "Two reviewers have not yet checked the expected answers: results are provisional.",
+    "The lockbox has been scored before: a new score on it is not a first, held-out result."
+  ],
+  "limitations": [
+    "Use a local paired-bench clone with manage.py prepare --local or sign in to Git with access to the private repository.",
+    "The rules in the prompt are a short form of Orbit's label policy.",
+    "Conversations marked off limits are left out of the prompt.",
+    "An agent run without a container could read the expected answers from this machine's copy of paired-bench, the lockbox's included.",
+    "An agent is sent a case's four requests in one prompt and could use one to answer another; Orbit's router is asked each on its own."
+  ],
+  "datasets": [
+    {
+      "key": "paired-development",
+      "title": "Development",
+      "tasks": 120,
+      "official": "https://github.com/nlossing/paired-bench",
+      "registry": "",
+      "hub": "",
+      "source": "GitHub",
+      "verifier": "Exact match of all four choices."
+    },
+    {
+      "key": "paired-validation",
+      "title": "Validation",
+      "tasks": 90,
+      "official": "https://github.com/nlossing/paired-bench",
+      "registry": "",
+      "hub": "",
+      "source": "GitHub",
+      "verifier": "Exact match of all four choices."
+    },
+    {
+      "key": "paired-lockbox",
+      "title": "Lockbox",
+      "tasks": 90,
+      "official": "https://github.com/nlossing/paired-bench",
+      "registry": "",
+      "hub": "",
+      "source": "GitHub",
+      "verifier": "Exact match of all four choices.",
+      "notes": "One scoring run per frozen choice; not for tuning."
+    }
+  ],
+  "task_count": 300,
+  "timeouts": {},
+  "citation": "@misc{orbit2026pairedcontinuity,\n  title={Paired continuity bench},\n  author={{Orbit contributors}},\n  year={2026},\n  journal={paired-bench repository},\n  url={https://github.com/nlossing/paired-bench}\n}",
+  "citation_source": "https://github.com/nlossing/paired-bench"
+}

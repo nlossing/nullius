@@ -1,0 +1,6 @@
+{
+  "repository": "https://github.com/ThinkFlowLab/orbit",
+  "tested": "ad6b0547464f29508e2d1f736323438b84acfe93",
+  "python": "3.12",
+  "project": "services/agent_bridge"
+}

@@ -272,6 +272,30 @@ def trace_span_data(job_id, trial_name):
     return response
 
 
+def _paired_overview(rows, requests):
+    """Older paired runs sorted the overview by theme. The scored requests retain the order asked."""
+    labels = {"A": "continue theme A", "B": "continue theme B", "new": "new", "clarify": "clarify"}
+    if not isinstance(requests, list) or len(requests) != len(labels):
+        return rows
+    texts = {name: text for name, text, _ in rows}
+    ordered = [row for row in rows if not row[0].startswith("Expected ")]
+    if len(ordered) + len(labels) != len(rows):
+        return rows
+    for i, item in enumerate(requests, 1):
+        if not isinstance(item, dict) or not isinstance(item.get("right"), bool):
+            return rows
+        kind = item.get("kind")
+        if not isinstance(kind, str) or kind not in labels:
+            return rows
+        text = texts.pop("Expected " + kind.lower(), None)
+        if not text:
+            return rows
+        right = item["right"]
+        text = text.removesuffix("\nRIGHT" if right else "\nWRONG")
+        ordered.append(("Expect " + labels[kind], f"{i}. {text}", right))
+    return ordered
+
+
 @app.route("/trial/<job_id>/<trial_name>")
 def trial(job_id, trial_name):
     j, t = _trial_evidence(job_id, trial_name, tries=True, views=True)
@@ -295,7 +319,9 @@ def trial(job_id, trial_name):
         # the benchmark's own count of the trial's steps and its limit, as its score said them
         counted = parse.read_detail(t.dir) or {}
         said_end = counted.get("ended") in ("done", "fail", "steps", "turn", t.ended_by)
-        overview = parse.score_overview(t.dir, detail=counted)
+        overview = [(k, v, None) for k, v in parse.score_overview(t.dir, detail=counted)]
+        if j.identity.get("benchmark") == "orbit-paired-continuity":
+            overview = _paired_overview(overview, counted.get("requests"))
         whole = lambda v, least: isinstance(v, int) and not isinstance(v, bool) and v >= least
         if whole(counted.get("steps"), 0) and whole(counted.get("steps_limit"), 1):
             steps_of = {"steps": counted["steps"], "limit": counted["steps_limit"]}
@@ -337,7 +363,7 @@ def trial(job_id, trial_name):
     return render_template(
         "traces/trial.html", job=j, trial=t, traj=traj, traffic=parse.traffic(j, t),
         prompt_series=traj.token_series if ok and traj.token_series else calls.prompt_series(t.dir), loc=loc, bench_parts=bench_parts, detail=detail, evidence=rows, steps_of=steps_of,
-        case_details=([(k.capitalize(), v) for k, v in traj.shown.items()] if ok else []) + overview,
+        case_details=([(k.capitalize(), v, None) for k, v in traj.shown.items()] if ok else []) + overview,
         stop_reason=t.stop_reason if short else "",
         trace=tr, charts=ch, chart_filter=cfilt,
         artifacts=records, pictures=pictures, attempt=attempt, attempts=task_attempts.of(j, attempt), tries=_tries(attempt),

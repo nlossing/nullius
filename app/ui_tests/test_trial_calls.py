@@ -121,6 +121,38 @@ class TrialCalls(unittest.TestCase):
                 self.assertLess(reader.index(fields[1]), reader.index(fields[2]))
             self.assertNotIn('data-kind="case"', self.tab("kept__u0001")[0])
 
+    def test_paired_case_uses_request_order_even_for_alphabetized_scores(self):
+        name = "paired__u0012"
+        root = Path(self.temp.name) / "calls-run"
+        folder = Path(trial(root, name, history()))
+        path = folder / "verifier" / "score.json"
+        requests = [{"kind": k, "right": k != "B"} for k in ("B", "new", "A", "clarify")]
+        overview = {"case": "example", "result": "3 of 4 requests right",
+                    "expected_A": "third\nRIGHT", "expected_B": "first <ask>\nWRONG",
+                    "expected_new": "second\nRIGHT", "expected_clarify": "fourth\nRIGHT"}
+        write_json(path, {"detail": {"overview": overview, "requests": requests}})
+        job = parse.parse_job(str(root))
+        job.runner = "Nullius"
+        with patch.object(workspace, "load_jobs", return_value=[job]):
+            self.assertIn("Expected a</th><td>third\nRIGHT", self.tab(name)[0])
+            job.identity["benchmark"] = "orbit-paired-continuity"
+            reader = self.tab(name)[0]
+            rows = re.findall(r'<th scope="row">(.*?)</th><td>(.*?)</td>', reader, re.S)
+            self.assertEqual([text for _, text in rows], ["example", "3 of 4 requests right",
+                             "1. first &lt;ask&gt;", "2. second", "3. third", "4. fourth"])
+            for (heading, _), label, verdict in zip(rows[2:], ("continue theme B", "new", "continue theme A", "clarify"),
+                                                    ("WRONG", "RIGHT", "RIGHT", "RIGHT")):
+                self.assertIn("Expect " + label, heading)
+                self.assertIn(verdict, heading)
+            requests.reverse()
+            write_json(path, {"detail": {"overview": overview, "requests": requests}})
+            reversed_rows = self.tab(name)[0]
+            self.assertIn("<td>1. fourth</td>", reversed_rows)
+            self.assertIn("<td>4. first &lt;ask&gt;</td>", reversed_rows)
+            requests[-1] = requests[0]
+            write_json(path, {"detail": {"overview": overview, "requests": requests}})
+            self.assertIn("Expected clarify</th><td>fourth\nRIGHT", self.tab(name)[0])
+
     def test_the_three_kinds_of_trial(self):
         kept, _ = self.tab("kept__u0001")
         self.assertIn('data-default-kind="calls"', kept)

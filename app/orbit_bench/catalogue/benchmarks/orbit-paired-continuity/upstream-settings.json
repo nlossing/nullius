@@ -1,0 +1,46 @@
+[
+  {
+    "entry": "paired_bench cases",
+    "setting": "split development",
+    "values": "480 requests, in 120 groups of four",
+    "default": "",
+    "nullius": "dataset:paired-development"
+  },
+  {
+    "entry": "paired_bench cases",
+    "setting": "split validation",
+    "values": "360 requests, in 90 groups of four",
+    "default": "",
+    "nullius": "dataset:paired-validation"
+  },
+  {
+    "entry": "paired_bench cases",
+    "setting": "split lockbox",
+    "values": "360 requests, in 90 groups of four",
+    "default": "",
+    "nullius": "dataset:paired-lockbox"
+  },
+  {
+    "entry": "paired_bench baselines",
+    "setting": "join-or-new",
+    "values": "on, off",
+    "default": "off",
+    "nullius": "not offered - a figure of the separate report, not of a case's score"
+  },
+  {
+    "entry": "continuity_strategy route",
+    "setting": "strategy",
+    "values": [
+      "shipped",
+      "main",
+      "follow_joint_b",
+      "follow_unnamed",
+      "meaning_latest",
+      "meaning_latest_task",
+      "meaning_latest_7c",
+      "meaning_current"
+    ],
+    "default": "shipped",
+    "nullius": "option:strategy"
+  }
+]

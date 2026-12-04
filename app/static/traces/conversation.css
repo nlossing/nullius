@@ -7,6 +7,9 @@
 #case-details{margin-top:16px}
 #case-details table{width:100%;table-layout:fixed}
 #case-details th{width:150px;vertical-align:top;white-space:normal;overflow-wrap:anywhere}
+#case-details .jpill{margin-top:5px}
+#case-details .jpill.good{color:var(--ok)}
+#case-details .jpill.bad{color:var(--bad)}
 #case-details td{white-space:pre-wrap}
 @media(max-width:600px){
   .reader-filters:has([data-kind="case"]){display:grid;grid-template-columns:repeat(3,1fr)}

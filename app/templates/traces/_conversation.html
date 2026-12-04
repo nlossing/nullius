@@ -35,8 +35,10 @@
   {% if case_details %}
   <div id="case-details" hidden>
     <table class="grid compact trial-evidence" aria-label="Case details"><tbody>
-      {% for name, text in case_details %}
-      <tr><th scope="row">{{ name }}</th><td>{{ text }}</td></tr>
+      {% for name, text, right in case_details %}
+      <tr><th scope="row">{{ name }}{% if right is not none %}
+        <br><span class="jpill {{ 'good' if right else 'bad' }}"><svg class="ic" aria-hidden="true"><use href="#i-{{ 'check' if right else 'x' }}"/></svg> {{ 'RIGHT' if right else 'WRONG' }}</span>
+      {% endif %}</th><td>{{ text }}</td></tr>
       {% endfor %}
     </tbody></table>
   </div>
