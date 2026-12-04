@@ -90,6 +90,8 @@ def cases():
                 raise ValueError("two cases got one hidden name")
             rows[uid] = {
                 "uid": uid, **group_details(four, label),
+                # paired-bench's own ids, for aggregate_paired.py alone: never in a prompt, a name or a score
+                "split": split, "ids": [c.id for c in four], "names": {name: id for id, name in label.items()},
                 "conversations": [{"name": label[i.id], "title": i.title, "seconds_ago": i.age_s, "status": i.status,
                                    "turns": [{"person": t.ask, "assistant": t.reply} for t in i.turns]} for i in shown]}
         CASES.update(sorted(rows.items()))                                       # paired-bench's order would hint at the answer
@@ -135,7 +137,21 @@ def named(pick, row):
     return f"continue {pick}: {title}" if title is not None else pick
 
 
-def score(unit, answer, **_):
+def rule_settled(setup, answer):
+    """Only Orbit's own router can attest that a rule settled a request."""
+    if setup not in ("original", "model") or os.getenv("NULLIUS_OPTION_AGENT") not in (None, "continuity_strategy"):
+        return []
+    try:
+        decisions = json.loads((answer or "").splitlines()[0])
+    except (ValueError, IndexError):
+        return []
+    if not isinstance(decisions, list):
+        return []
+    return [i for i, decision in enumerate(decisions) if isinstance(decision, dict)
+            and decision.get("source") in ("code_rule", "quote_rule")]
+
+
+def score(unit, answer, setup=None, **_):
     row = cases()[unit]
     requests = [{**r, "picked": picked, "right": picked in r["expected"]} for r, picked in zip(row["requests"], choices(answer, row))]
     right = sum(r["right"] for r in requests)
@@ -144,7 +160,8 @@ def score(unit, answer, **_):
             for r in requests}
     passed = right == len(requests)
     return {"reward": float(passed), "passed": passed, "parts": {"n": len(requests), "right": right},
-            "detail": {"overview": {"case": readable(row), "result": f"{right} of 4 requests right", **seen},
+            "detail": {"unit": unit, "split": row["split"], "rule_settled": rule_settled(setup, answer),
+                       "overview": {"case": readable(row), "result": f"{right} of 4 requests right", **seen},
                        "requests": [{k: r[k] for k in ("kind", "expected", "picked", "right")} for r in requests], "answer": (answer or "")[-4000:]}}
 
 

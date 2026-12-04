@@ -52,8 +52,16 @@ default, is Orbit's own (`meaning_current` at the pin).
 Other agents run as ordinary Nullius participants, provided they have proven
 `agent.task/v1`. Each case starts fresh.
 
-Solved and the solve rates count correct requests. A case passes only when
-all four requests are correct.
+Nullius counts correct requests in Solved and the solve rates. Each case
+earns a passing verdict only when all four requests are correct. The paired
+report gives the share of cases that pass (group consistency) and balanced
+accuracy across requests. Run it on a complete split with one attempt per
+case using the driver's Python.
+
+```bash
+/path/to/driver/.venv/bin/python app/orbit_bench/aggregate_paired.py /path/to/job --split development
+/path/to/driver/.venv/bin/python app/orbit_bench/test_paired.py
+```
 
 Freeze choices before validation and lockbox. The expected answers have not had
 their independent review yet, so results are provisional. Lockbox questions are
