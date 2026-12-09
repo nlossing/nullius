@@ -1,5 +1,5 @@
 {
-  "about": "The Original setup's participant: Orbit's own continuity router, at the commit orbit.json pins, installed by manage.py orbit. Its script is a path in Orbit, not in paired-bench, which holds the cases alone. Its strategy is the strategy option's.",
+  "about": "The Original setup's participants, each a router of its own. Orbit's own continuity strategy, at the commit orbit.json pins, installed by manage.py orbit; it asks Jev through /decisions. DigitalMate's Beebou, at the commit digitalmate.json pins, fetched by manage.py digitalmate; it has no routing call, so dm_router.py gives it the case as a Home of Bees and reads its first decisive tool call, and it asks its model through /chat/completions. Each script is a path in its own repository, not in paired-bench, which holds the cases alone.",
   "agents": {
     "continuity-strategy": {
       "key": "continuity-strategy",
@@ -12,6 +12,25 @@
         "driver": {
           "agent": "continuity_strategy",
           "script": "services/agent_bridge/src/orbit_bridge/continuity_strategy/strategy.py"
+        }
+      }
+    },
+    "beebou": {
+      "key": "beebou",
+      "label": "DigitalMate Beebou",
+      "summary": "DigitalMate's Home agent deciding by its own tools: dispatch to a Bee, a new Bee, or a question.",
+      "models": [
+        "deepseek-flash"
+      ],
+      "model": {
+        "apis": [
+          "chat"
+        ]
+      },
+      "start": {
+        "driver": {
+          "agent": "beebou",
+          "script": "plugins/beebou/src/dm_hive_beebou/selection.py"
         }
       }
     }

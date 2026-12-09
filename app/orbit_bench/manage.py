@@ -54,6 +54,11 @@ def prepare(command, args):
     pointers = here / '.local'
     pointers.mkdir(exist_ok=True)
     upstream = upstream_for(parser, parser.parse_args(args).source, pin)
+    if command == 'digitalmate':
+        checkout = install.upstream({'key': command, 'upstream': upstream})
+        (pointers / pin['tested']).write_text(f'{checkout}\n', encoding='utf-8')
+        return checkout
+
     where = install.packages({'key': 'orbit-router', 'upstream': upstream,
                               'install': {'python': pin['python'], 'project': pin['project']}})
     python = Path(where) / '.venv/bin/python'
@@ -71,7 +76,7 @@ def main():
                       NULLIUS_CATALOGUE=str(CATALOGUE), STANDARD_DIR=str(LOCAL / 'standard'),
                       TMPDIR=str(temp), UV_CACHE_DIR=str(LOCAL / 'uv-cache'))
     args = sys.argv[1:]
-    if args and args[0] in ('prepare', 'orbit'):
+    if args and args[0] in ('prepare', 'orbit', 'digitalmate'):
         sys.path.insert(0, str(APP))
         print(prepare(args[0], args[1:]))
         return

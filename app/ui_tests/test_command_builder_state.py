@@ -131,6 +131,15 @@ class StandardBenchmarkSwitch(CompilerCase):
                       'return [C.paperOffered(r),C.paperListed(r)];})));')
         self.assertEqual(out, [[True, True], [True, False], [False, False], [False, False], [False, False]])
 
+    def test_own_agents_without_paper_models_keep_the_chosen_model_when_reopened(self):
+        out = self.js('const r=C.createStandard("osworld1"), b=C.standardBench(r);'
+                      'const before=C.manualModelOnly(r);'
+                      'b.setups.find(s=>s.key==="original").gone=true;'
+                      'r.model_choice="paper";r.model="vendor/test";'
+                      'const saved=C.fromJSON(JSON.stringify(r));'
+                      'process.stdout.write(JSON.stringify([before,C.manualModelOnly(saved),saved.model_choice,saved.model]));')
+        self.assertEqual(out, [False, True, "any", "vendor/test"])
+
     def test_like_the_leaderboard_sets_its_options_and_attempts_and_leaving_it_gives_them_back(self):
         out = self.js('const r=C.createStandard("tau3-bench");r.repeat=2;r.simulator_model="x";'
                       'C.setModelChoice(r,"leaderboard");const on=[r.bench_options.user_reasoning_effort,r.repeat,"simulator_model" in r];'

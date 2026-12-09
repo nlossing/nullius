@@ -922,7 +922,7 @@
   function modelChoiceCards(rec) {
     if ((C.standardBench(rec) || {}).suite) return '';     // each member keeps its own judge and user simulator
     const hasPaper = C.paperOffered(rec), on = rec.model_choice || 'any';
-    return `<div class="nb-pick-grid std-optgrid" role="group" aria-label="Model choice">${tile({attr:'model-choice',key:'paper',title:'Like the paper',on:on==='paper',disabled:!hasPaper,why:'Paper models unavailable',note:hasPaper?'':'Paper models unavailable'})}`
+    return `<div class="nb-pick-grid std-optgrid" role="group" aria-label="Model choice">${C.manualModelOnly(rec) ? '' : tile({attr:'model-choice',key:'paper',title:'Like the paper',on:on==='paper',disabled:!hasPaper,why:'Paper models unavailable',note:hasPaper?'':'Paper models unavailable'})}`
       + (C.leaderboard(rec) ? tile({attr:'model-choice',key:'leaderboard',title:'Like the leaderboard',on:on==='leaderboard'}) : '')
       + `${tile({attr:'model-choice',key:'any',title:'Any of your choice',on:on==='any'})}</div>`;
   }

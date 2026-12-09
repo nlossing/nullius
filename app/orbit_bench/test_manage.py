@@ -39,10 +39,21 @@ class Preparation(unittest.TestCase):
         manifest.write_text(json.dumps(dict(pin, tested='0' * 40)))
         self.assertNotEqual(payload.digest(definition), digest)
 
+    def test_routers_require_an_explicit_provider_model(self):
+        bench = definitions.get('benchmark', manage.DEFAULT, str(manage.CATALOGUE))
+        for agent, api in [('continuity_strategy', 'decisions'), ('beebou', 'chat')]:
+            with self.subTest(agent=agent):
+                self.assertIsNone(definitions.setup(bench, 'original', provider='openrouter', agent=agent)[0])
+                self.assertIsNone(definitions.setup(bench, 'model', provider='openrouter', agent=agent)[0])
+                setup, error = definitions.setup(bench, 'model', 'vendor/custom', 'openrouter', agent)
+                self.assertEqual(error, '')
+                self.assertEqual(setup['sent'], 'vendor/custom')
+                self.assertEqual(setup['model']['apis'], [api])
+
     def test_only_the_bundled_routers_need_the_local_launcher(self):
         bench = definitions.get('benchmark', manage.DEFAULT, str(manage.CATALOGUE))
-        for setup in ('original', 'yours'):
-            for agent in ('continuity_strategy',):
+        for setup in ('original', 'model', 'yours'):
+            for agent in ('continuity_strategy', 'beebou'):
                 options, errors = definitions.bench_options_of(bench, 'paired-development', {'agent': agent}, setup)
                 self.assertFalse(errors)
                 hosts = definitions.option_needs(bench, options)['host']

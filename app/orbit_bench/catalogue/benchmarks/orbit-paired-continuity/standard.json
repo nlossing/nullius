@@ -101,23 +101,28 @@
     "says": "the choices on the reply's last four lines, 'ANSWER <n>: <choice>', are all the expected ones"
   },
   "limits": {
-    "turn_seconds": 300
+    "turn_seconds": 900
   },
   "setups": {
     "original": {
-      "summary": "Orbit's own router at Orbit commit ad6b0547, asking Jev; its shipped strategy (meaning_current) unless another is chosen.",
+      "summary": "Each participant's own router, asked each request on its own: Orbit's at Orbit commit ad6b0547, asking Jev, its shipped strategy (meaning_current) unless another is chosen; or DigitalMate's Beebou at DigitalMate commit 1b81c805, deciding by its own tools.",
       "models": [
-        "typesafe/jev-1.14"
+        "typesafe/jev-1.14",
+        "deepseek-flash"
       ],
       "default": "typesafe/jev-1.14",
       "providers": {
         "openrouter": "",
         "custom": ""
       },
-      "comparable": false,
+      "comparable": [],
       "apis": [
         "decisions"
       ]
+    },
+    "model": {
+      "summary": "Choose a provider and model for the router. Orbit requires the Decisions API. DigitalMate Beebou requires chat completions with tools.",
+      "runs_as": "typesafe/jev-1.14"
     }
   },
   "upstream": {
@@ -138,11 +143,13 @@
     "agent": {
       "label": "Agent",
       "needs": {
-        "continuity_strategy": {"host": ["paired_routers"]}
+        "continuity_strategy": {"host": ["paired_routers"]},
+        "beebou": {"host": ["paired_routers"]}
       },
-      "summary": "Which participant the Original setup runs: Orbit's own continuity router.",
+      "summary": "Choose Orbit's continuity strategy or DigitalMate Beebou.",
       "setups": [
-        "original"
+        "original",
+        "model"
       ]
     },
     "strategy": {
@@ -160,8 +167,14 @@
       ],
       "default": "shipped",
       "setups": [
-        "original"
-      ]
+        "original",
+        "model"
+      ],
+      "when": {
+        "agent": [
+          "continuity_strategy"
+        ]
+      }
     }
   }
 }

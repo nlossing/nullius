@@ -204,6 +204,35 @@ class Choosing(unittest.TestCase):
                 self.assertEqual(definitions.upstream_name(orig, sent, provider), "paper-1-16k")
                 self.assertEqual(recipe._bench_page(b)["setups"][0]["sent"][provider]["paper-1-16k"], sent)
 
+    def test_a_benchmarks_own_agent_speaks_its_own_protocol_where_it_declares_one(self):
+        """Its agents may differ: one asks /decisions, another /chat/completions."""
+        def entry(name, published, model=None):
+            return {"key": name, "label": name.title(), "summary": "One of its own.",
+                    "models": [published], **({"model": model} if model else {}),
+                    "start": {"driver": {"agent": name, "script": "run.py"}}}
+
+        rows = {"deciding": entry("deciding", "paper-1", {"apis": ["decisions"]}), "chatting": entry("chatting", "paper-1-16k")}
+        orig = dict(SETUPS["original"], apis=["chat"])
+        b = dict(self.b, _agents=rows, setups=dict(SETUPS, original=orig),
+                 options={"agent": {"label": "Agent", "summary": "Which of its own runs.", "setups": ["original", "model"],
+                                    "default": "deciding"}})
+        for agent, apis, published, other in (("deciding", ["decisions"], "paper-1", "paper-1-16k"),
+                                               ("chatting", ["chat"], "paper-1-16k", "paper-1")):
+            with self.subTest(agent=agent):
+                o, why = definitions.setup(b, "original", provider="custom", agent=agent)
+                self.assertEqual((o["model"]["apis"], o["asked"], why), (apis, published, ""))
+                self.assertIsNone(definitions.setup(b, "original", other, "custom", agent)[0])
+                override, why = definitions.setup(b, "model", other, "custom", agent)
+                self.assertEqual((override["asked"], override["sent"], why), (published, other, ""))
+        self.assertEqual(definitions.own_agents(b)[0]["model"], {"apis": ["decisions"]})
+
+        from nullius.standard import cli
+        out = io.StringIO()
+        with patch.object(cli, "_bench", return_value=b), patch.object(run, "run_and_report") as launch, redirect_stdout(out):
+            self.assertEqual(cli.main(["run", b["key"], "original", "--model", "paper-1-16k", "--provider", "custom"]), 2)
+        launch.assert_not_called()
+        self.assertIn("Deciding", out.getvalue())
+
     def test_the_originals_side_models_go_as_the_provider_serves_them_and_never_as_the_reader(self):
         b = dict(self.b, setups=dict(SETUPS, original=dict(SETUPS["original"], side_models=["extractor"])))
         o, _ = definitions.setup(b, "original", "paper-1", "openrouter")

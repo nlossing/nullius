@@ -5,7 +5,8 @@ describe - each case's readable name and groups, for the person choosing cases; 
 setup  - the case in one prompt; the workspace stays empty
 score  - the last four lines of the answer must be 'ANSWER <n>: <choice>' and every choice the expected one
 oracle - the expected answers
-answer - Orbit's own router, asked each request on its own (router.py, the bridge pinned in orbit.json)
+answer - the chosen participant, asked each request on its own: Orbit's own router (router.py, the bridge pinned in orbit.json)
+         or DigitalMate's Beebou (dm_router.py, the selected revision in digitalmate.json)
 """
 import hashlib
 import hmac
@@ -23,6 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DATASET = os.environ.get("NULLIUS_DATASET_ID", "")
 SPLITS = ("development", "validation", "lockbox")
 PREFIX = "paired-"                 # its datasets' names
+DM_AGENT = "beebou"                # the DigitalMate participant, as agents.json names it upstream
 NAMES = b"orbit-paired-continuity"      # hides the case ids, which name the answer
 CASES = {}
 
@@ -177,14 +179,26 @@ def installed(pin, what, command):
         raise ValueError(f"{what} is not installed: run app/orbit_bench/manage.py {command}") from None
 
 
-def answer(unit, model, base_url, key, **_):
-    row = cases()[unit]
+def router_of(agent, row, base_url, key, model):
+    """The script that routes one case's requests, the Python that runs it, and what it is sent."""
+    case = {"conversations": row["conversations"], "asks": [r["ask"] for r in row["requests"]],
+            "base_url": base_url, "key": key, "model": model}
+    if agent == DM_AGENT:
+        pin = json.loads((Path(HERE) / "digitalmate.json").read_text())
+        source = installed(pin, "DigitalMate", "digitalmate")
+        return "dm_router.py", sys.executable, {**case, "seed": row["uid"], "source": source}
     pin = json.loads((Path(HERE) / "orbit.json").read_text())
     python = installed(pin, "Orbit's router", "orbit")
-    case = {"conversations": row["conversations"], "asks": [r["ask"] for r in row["requests"]], "base_url": base_url, "key": key, "model": model,
-            "strategy": os.environ.get("NULLIUS_OPTION_STRATEGY") or "shipped"}
+    return ("router.py", python,
+            {**case, "strategy": os.environ.get("NULLIUS_OPTION_STRATEGY") or "shipped"})
+
+
+def answer(unit, model, base_url, key, **_):
+    row = cases()[unit]
+    agent = os.environ.get("NULLIUS_OPTION_AGENT") or ""
+    script, python, case = router_of(agent, row, base_url, key, model)
     # Nullius enforces the configured turn limit on the driver process group.
-    done = subprocess.run([python, os.path.join(HERE, "router.py")], input=json.dumps(case).encode(), capture_output=True)
+    done = subprocess.run([python, os.path.join(HERE, script)], input=json.dumps(case).encode(), capture_output=True)
     if done.returncode:
         raise RuntimeError("router: " + done.stderr.decode(errors="replace").strip()[-400:])
     said = json.loads(done.stdout.decode().splitlines()[-1])

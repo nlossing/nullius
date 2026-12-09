@@ -777,7 +777,8 @@ def cmd_run(a):
         if other is None:
             sys.exit(f"{b['label']} declares no {a.other} control (controls in its standard.json)")
     elif a.other in definitions.SETUPS:
-        other, why = definitions.setup(b, a.other, a.model or "", a.provider, options(a.bench_option).get("agent", ""))
+        agent = bench_options.get("agent") or ((b.get("options") or {}).get("agent") or {}).get("default", "")
+        other, why = definitions.setup(b, a.other, a.model or "", a.provider, agent)
         if other is None:
             print("refused:", why)
             return 2

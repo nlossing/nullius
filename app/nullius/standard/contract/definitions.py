@@ -1688,10 +1688,13 @@ def setup(bench: dict, which: str, model: str = "", provider: str = "", agent: s
     elif which == "original" and not paper_models(orig):     # none can be run any more (comparable: [])
         return None, "Paper models unavailable" + (": choose the model setup for another" if "model" in s else "")
     elif which == "original":
-        model = model or orig["default"]
-        if model not in orig["models"]:
-            return None, (f"the original {bench['label']} runs only the paper's models ({', '.join(orig['models'])}): "
-                          f"{model} is not one" + (" - choose the model setup for another" if "model" in bench.get("setups", {}) else ""))
+        # A selected agent runs its own published models. A model lookup without an agent uses the full list.
+        selected = mine if agent else None
+        models = selected["models"] if selected else orig["models"]
+        model = model or (orig["default"] if orig["default"] in models else models[0])
+        if model not in models:
+            return None, (f"the original {(selected or bench)['label']} runs only the paper's models ({', '.join(models)}): "
+                          f"{model} is not one" + (" - choose the model setup for another" if "model" in s else ""))
         if provider and provider not in orig["providers"]:
             return None, (f"the paper's models are not served by {provider}: the original runs on "
                           + " or ".join(orig["providers"]))
