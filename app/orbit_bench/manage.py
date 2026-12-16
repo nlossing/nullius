@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 
 ROOT = Path(__file__).resolve().parent
 APP = ROOT.parent
@@ -26,6 +27,26 @@ def upstream_for(parser, source, pin, *, local=False):
         if check.returncode:
             parser.error(f'{source} must be a Git repository containing commit {commit}.')
     return {'repository': source, 'tested': commit}
+
+
+def prepare_digitalmate(parser, upstream, pointers, fresh_home):
+    from nullius.standard.requirements import install
+
+    spec = {'key': 'digitalmate', 'upstream': upstream}
+    pointer = pointers / upstream['tested']
+    if not fresh_home and pointer.is_file():
+        checkout = pointer.read_text(encoding='utf-8').strip()
+    else:
+        home = fresh_home or install.HOME
+        checkout = install.upstream_dir(spec, home)
+        # The installer replaces incomplete directories. Leave any local work intact.
+        if not Path(checkout).exists():
+            install.upstream(spec, home)
+    head = subprocess.run(['git', '-C', checkout, 'rev-parse', '--verify', 'HEAD'], capture_output=True, text=True)
+    if head.returncode or head.stdout.strip() != upstream['tested']:
+        parser.error(f"{checkout} needs commit {upstream['tested']}. Run again with --fresh to preserve this folder.")
+    pointer.write_text(f'{checkout}\n', encoding='utf-8')
+    return checkout
 
 
 def prepare(command, args):
@@ -53,12 +74,18 @@ def prepare(command, args):
     parser.add_argument('--source', default=pin['repository'], help='Git folder or URL (default: %(default)s)')
     pointers = here / '.local'
     pointers.mkdir(exist_ok=True)
-    upstream = upstream_for(parser, parser.parse_args(args).source, pin)
     if command == 'digitalmate':
-        checkout = install.upstream({'key': command, 'upstream': upstream})
-        (pointers / pin['tested']).write_text(f'{checkout}\n', encoding='utf-8')
-        return checkout
+        parser.add_argument('--fresh', action='store_true', help='use a new checkout and preserve the existing cache')
+        versions = pin['versions']
+        parser.add_argument('--version', choices=[*versions, 'all'], default=pin['default'],
+                            help='DigitalMate revision to prepare (default: %(default)s)')
+        opts = parser.parse_args(args)
+        selected = versions.values() if opts.version == 'all' else [versions[opts.version]]
+        fresh = tempfile.mkdtemp(dir=LOCAL, prefix='digitalmate-') if opts.fresh else None
+        sources = (upstream_for(parser, opts.source, entry) for entry in selected)
+        return '\n'.join(prepare_digitalmate(parser, source, pointers, fresh) for source in sources)
 
+    upstream = upstream_for(parser, parser.parse_args(args).source, pin)
     where = install.packages({'key': 'orbit-router', 'upstream': upstream,
                               'install': {'python': pin['python'], 'project': pin['project']}})
     python = Path(where) / '.venv/bin/python'

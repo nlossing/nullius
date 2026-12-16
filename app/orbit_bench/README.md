@@ -11,8 +11,10 @@ splits are `paired-development`, `paired-validation` and `paired-lockbox`.
 
 The catalogue uses its own profile and cache under `.local/`. Start the
 web app from this checkout with the same profile the CLI uses. Choose **local
-processes** for the bundled routers. The launcher puts `nullius-paired` on
+processes** for the two bundled routers. The launcher puts `nullius-paired` on
 the local PATH. The remote runner and container images lack these installations.
+If upgrading, rerun `manage.py orbit` and `manage.py digitalmate --version all`
+to record local paths by revision. Only the pins travel with the benchmark.
 
 ```bash
 uv run --no-project --with-requirements app/requirements.txt python app/orbit_bench/manage.py serve --no-debug
@@ -53,22 +55,31 @@ In **Settings → Model prices**, check the rates for your exact model ID.
 A custom provider for Orbit must support `/decisions`.
 
 `--bench-option strategy=NAME` chooses one of Orbit's strategies; `shipped`, the
-default, is Orbit's own (`meaning_current` at the pin). It belongs to that router
-alone, so the Agent step offers it only when Orbit's is the participant: Beebou has
-no strategies of its own, and what it would answer differently lives in its pinned
-commit, not in a setting.
+default, is Orbit's own (`meaning_current` at the pin). In **Setup**, select
+**DigitalMate Beebou** under **Agents**. If several agents are selected,
+choose Beebou under **Settings** to see **DigitalMate version**. Selecting
+Orbit there shows **Strategy**.
 
 **DigitalMate's Beebou** is the other participant. DigitalMate has no routing call:
 its Home agent decides by the tool it reaches for, so `dm_router.py` imports Beebou's
 own instruction and tools from the pinned checkout, gives it the case as a Home whose
 earlier conversations are Bees with one task each, and reads its first decisive call -
 `dispatch` names a conversation, `create_bee` is new, `ask_choice` is clarify. Its
-pieces run under the driver’s Python. Prepare the pinned checkout once.
+pieces run under the driver's Python. By default, `digitalmate` prepares
+`baseline`. The baseline is the
+untagged DigitalMate `main` commit [1b81c805](https://github.com/openJiuwen-ai/DigitalMate/commit/1b81c805fd3caf59a57f26fa8fd5ac100ba4b833),
+merged on 2026-12-09 at 00:24 UTC+8 in [PR #4885](https://github.com/openJiuwen-ai/DigitalMate/pull/4885). Use
+`--version all` to also prepare `v0.2.0` (5379ac1d) and `main-20261216`
+(02ceaf29). Each has a separate checkout pinned in `digitalmate.json`.
+Choose a version in **Setup → Settings** or pass it as a benchmark option.
+If a cached checkout has the wrong revision, add `--fresh` to prepare a new
+checkout and keep the old one intact.
 
 ```bash
 python3 app/orbit_bench/manage.py digitalmate
-python3 app/orbit_bench/manage.py digitalmate --source /path/to/DigitalMate
-python3 app/orbit_bench/manage.py standard run orbit-paired-continuity model --bench-option agent=beebou --dataset paired-development --provider openrouter --model deepseek/deepseek-v4-flash --limit 2 --max-usd 0.10 --jobs app/orbit_bench/.local/jobs
+python3 app/orbit_bench/manage.py digitalmate --version all
+python3 app/orbit_bench/manage.py digitalmate --version v0.2.0 --source /path/to/DigitalMate
+python3 app/orbit_bench/manage.py standard run orbit-paired-continuity model --bench-option agent=beebou --bench-option digitalmate_version=v0.2.0 --dataset paired-development --provider openrouter --model deepseek/deepseek-v4-flash --limit 2 --max-usd 0.10 --jobs app/orbit_bench/.local/jobs
 ```
 
 Choose a model that supports chat completions with tools, such as

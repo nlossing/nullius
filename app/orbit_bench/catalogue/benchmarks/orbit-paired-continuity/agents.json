@@ -1,5 +1,5 @@
 {
-  "about": "The Original setup's participants, each a router of its own. Orbit's own continuity strategy, at the commit orbit.json pins, installed by manage.py orbit; it asks Jev through /decisions. DigitalMate's Beebou, at the commit digitalmate.json pins, fetched by manage.py digitalmate; it has no routing call, so dm_router.py gives it the case as a Home of Bees and reads its first decisive tool call, and it asks its model through /chat/completions. Each script is a path in its own repository, not in paired-bench, which holds the cases alone.",
+  "about": "Orbit's continuity strategy uses the commit in orbit.json and asks Jev through /decisions. DigitalMate's Beebou uses a revision from digitalmate.json. The adapter presents each case as a Home of Bees and reads the first decisive tool call through /chat/completions. Script paths belong to the participant repositories. The paired-bench repository supplies the cases.",
   "agents": {
     "continuity-strategy": {
       "key": "continuity-strategy",

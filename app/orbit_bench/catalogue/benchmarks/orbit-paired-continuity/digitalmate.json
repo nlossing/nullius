@@ -1,5 +1,18 @@
 {
   "repository": "https://github.com/openJiuwen-ai/DigitalMate",
-  "tested": "1b81c805fd3caf59a57f26fa8fd5ac100ba4b833",
-  "tested_date": "2026-12-09"
+  "default": "baseline",
+  "versions": {
+    "baseline": {
+      "tested": "1b81c805fd3caf59a57f26fa8fd5ac100ba4b833",
+      "tested_date": "2026-12-09"
+    },
+    "v0.2.0": {
+      "tested": "5379ac1d4513d30d46236032b3c05a416436a1b6",
+      "tested_date": "2026-12-16"
+    },
+    "main-20261216": {
+      "tested": "02ceaf297b53669fc22f4574be5cf7902b0c59ee",
+      "tested_date": "2026-12-16"
+    }
+  }
 }

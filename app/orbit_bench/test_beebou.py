@@ -3,6 +3,7 @@ once manage.py digitalmate has fetched it. A local fake provider answers; no pai
 import importlib.util
 import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import os
 from pathlib import Path
 import threading
 import time
@@ -13,7 +14,8 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parent
 HERE = ROOT / 'catalogue/benchmarks/orbit-paired-continuity'
 PINS = json.loads((HERE / 'digitalmate.json').read_text())
-POINTER = HERE / '.local' / PINS['tested']
+VERSION = os.environ.get('NULLIUS_OPTION_DIGITALMATE_VERSION', PINS['default'])
+POINTER = HERE / '.local' / PINS['versions'][VERSION]['tested']
 SOURCE = POINTER.read_text().strip() if POINTER.exists() else ''
 
 
@@ -115,7 +117,7 @@ class RelayProtocol(RouterTest):
                     self.assertEqual(answer, (f'unknown:{name}', name))
 
 
-@unittest.skipUnless(SOURCE, 'Run app/orbit_bench/manage.py digitalmate')
+@unittest.skipUnless(SOURCE, f'Run app/orbit_bench/manage.py digitalmate --version {VERSION}')
 class Beebou(RouterTest):
     def run_with(self, replies, case=None):
         Provider.replies, Provider.seen = replies, []

@@ -179,14 +179,27 @@ def installed(pin, what, command):
         raise ValueError(f"{what} is not installed: run app/orbit_bench/manage.py {command}") from None
 
 
+def digitalmate_source():
+    """Resolve the selected participant revision without falling back to another checkout."""
+    manifest = json.loads((Path(HERE) / "digitalmate.json").read_text())
+    version = os.environ.get("NULLIUS_OPTION_DIGITALMATE_VERSION", manifest["default"])
+    entry = manifest["versions"].get(version)
+    if entry is None:
+        raise ValueError(f"unknown DigitalMate version {version!r}")
+    command = f"digitalmate --version {version}"
+    source = installed(entry, f"DigitalMate {version}", command)
+    head = subprocess.run(["git", "-C", source, "rev-parse", "--verify", "HEAD"], capture_output=True, text=True)
+    if head.returncode or head.stdout.strip() != entry["tested"]:
+        raise ValueError(f"DigitalMate {version} needs commit {entry['tested']}. Run app/orbit_bench/manage.py {command} --fresh")
+    return source
+
+
 def router_of(agent, row, base_url, key, model):
     """The script that routes one case's requests, the Python that runs it, and what it is sent."""
     case = {"conversations": row["conversations"], "asks": [r["ask"] for r in row["requests"]],
             "base_url": base_url, "key": key, "model": model}
     if agent == DM_AGENT:
-        pin = json.loads((Path(HERE) / "digitalmate.json").read_text())
-        source = installed(pin, "DigitalMate", "digitalmate")
-        return "dm_router.py", sys.executable, {**case, "seed": row["uid"], "source": source}
+        return "dm_router.py", sys.executable, {**case, "seed": row["uid"], "source": digitalmate_source()}
     pin = json.loads((Path(HERE) / "orbit.json").read_text())
     python = installed(pin, "Orbit's router", "orbit")
     return ("router.py", python,

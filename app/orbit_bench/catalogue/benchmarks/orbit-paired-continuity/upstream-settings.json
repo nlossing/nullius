@@ -28,6 +28,17 @@
     "nullius": "not offered - a figure of the separate report, not of a case's score"
   },
   {
+    "entry": "DigitalMate Beebou",
+    "setting": "revision",
+    "values": [
+      "baseline",
+      "v0.2.0",
+      "main-20261216"
+    ],
+    "default": "baseline",
+    "nullius": "option:digitalmate_version"
+  },
+  {
     "entry": "continuity_strategy route",
     "setting": "strategy",
     "values": [

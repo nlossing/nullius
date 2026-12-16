@@ -1,4 +1,5 @@
 """Offline preparation tests. Run with the app Python and PYTHONPATH=app."""
+import io
 import json
 import os
 from pathlib import Path
@@ -49,6 +50,30 @@ class Preparation(unittest.TestCase):
                 self.assertEqual(error, '')
                 self.assertEqual(setup['sent'], 'vendor/custom')
                 self.assertEqual(setup['model']['apis'], [api])
+
+    def test_fresh_checkout_preserves_stale_cache(self):
+        source = self.root / 'source'
+        source.mkdir()
+        def git(*args):
+            return subprocess.check_output(['git', '-C', source, *args], text=True).strip()
+        git('init', '-q')
+        git('-c', 'user.name=Test', '-c', 'user.email=test@example.org', 'commit', '--allow-empty', '-qm', 'pin')
+        pin = git('rev-parse', 'HEAD')
+        (self.here / 'digitalmate.json').write_text(json.dumps({
+            'repository': str(source), 'default': 'test', 'versions': {'test': {'tested': pin}}}))
+        stale = self.root / 'upstreams' / 'digitalmate' / pin
+        stale.mkdir(parents=True)
+        (stale / install.MARK).touch()
+        (stale / 'work').write_text('local edit')
+        with patch.object(install, 'HOME', str(self.root)), patch('sys.stderr', new_callable=io.StringIO) as error:
+            with self.assertRaises(SystemExit):
+                manage.prepare('digitalmate', [])
+            self.assertIn('--fresh', error.getvalue())
+            checkout = manage.prepare('digitalmate', ['--fresh'])
+            self.assertEqual(manage.prepare('digitalmate', []), checkout)
+        self.assertEqual((self.here / '.local' / pin).read_text().strip(), checkout)
+        self.assertEqual((stale / 'work').read_text(), 'local edit')
+        self.assertNotEqual(Path(checkout), stale)
 
     def test_only_the_bundled_routers_need_the_local_launcher(self):
         bench = definitions.get('benchmark', manage.DEFAULT, str(manage.CATALOGUE))

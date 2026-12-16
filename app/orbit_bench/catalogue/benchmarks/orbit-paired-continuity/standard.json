@@ -105,7 +105,7 @@
   },
   "setups": {
     "original": {
-      "summary": "Each participant's own router, asked each request on its own: Orbit's at Orbit commit ad6b0547, asking Jev, its shipped strategy (meaning_current) unless another is chosen; or DigitalMate's Beebou at DigitalMate commit 1b81c805, deciding by its own tools.",
+      "summary": "Each router handles requests independently. Orbit at ad6b0547 asks Jev using the selected strategy. Beebou uses the selected DigitalMate revision and decides through its own tools.",
       "models": [
         "typesafe/jev-1.14",
         "deepseek-flash"
@@ -151,6 +151,37 @@
         "original",
         "model"
       ]
+    },
+    "digitalmate_version": {
+      "label": "DigitalMate version",
+      "compare": true,
+      "compare_missing": "baseline",
+      "summary": "Choose the December 9 main baseline (1b81c805), release v0.2.0 (5379ac1d) or the December 16 main snapshot (02ceaf29).",
+      "names": {
+        "baseline": "Baseline · main · 2026-12-09",
+        "v0.2.0": "Release · v0.2.0",
+        "main-20261216": "main · 2026-12-16"
+      },
+      "about": {
+        "baseline": "Untagged main commit 1b81c805, merged on 2026-12-09 at 00:24 UTC+8.",
+        "v0.2.0": "Release tag v0.2.0 at 5379ac1d.",
+        "main-20261216": "Snapshot of main pinned on 2026-12-16 at 02ceaf29."
+      },
+      "values": [
+        "baseline",
+        "v0.2.0",
+        "main-20261216"
+      ],
+      "default": "baseline",
+      "setups": [
+        "original",
+        "model"
+      ],
+      "when": {
+        "agent": [
+          "beebou"
+        ]
+      }
     },
     "strategy": {
       "label": "Strategy",

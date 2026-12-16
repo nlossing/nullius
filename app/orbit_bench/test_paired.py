@@ -1,13 +1,51 @@
 """Offline checks of orbit-paired-continuity against the pinned paired-bench, run with the driver's Python
 once manage.py prepare (or a first run) has fetched it. No model is called."""
 import json
+import os
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import aggregate_paired as aggregate
 
 driver = aggregate.load_driver('development')
+
+
+class DigitalMateVersions(unittest.TestCase):
+    def test_catalogue_offers_the_installer_pins_only_for_beebou(self):
+        here = Path(driver.HERE)
+        pins = json.loads((here / 'digitalmate.json').read_text())
+        option = json.loads((here / 'standard.json').read_text())['options']['digitalmate_version']
+        self.assertEqual(option['values'], list(pins['versions']))
+        self.assertEqual(option['default'], pins['default'])
+        self.assertEqual(option['when'], {'agent': [driver.DM_AGENT]})
+
+    def test_only_the_selected_checkout_can_run(self):
+        manifest = (Path(driver.HERE) / 'digitalmate.json').read_text()
+        versions = json.loads(manifest)['versions']
+        with tempfile.TemporaryDirectory() as folder, patch.object(driver, 'HERE', folder), patch.dict(os.environ):
+            root = Path(folder)
+            (root / 'digitalmate.json').write_text(manifest)
+            (root / '.local').mkdir()
+            (root / '.local' / versions['baseline']['tested']).write_text('baseline\n')
+            os.environ.pop('NULLIUS_OPTION_DIGITALMATE_VERSION', None)
+            with patch.object(driver.subprocess, 'run') as git:
+                git.return_value.returncode = 0
+                git.return_value.stdout = versions['baseline']['tested']
+                self.assertEqual(driver.digitalmate_source(), 'baseline')
+                for version in ('v0.2.0', 'main-20261216'):
+                    os.environ['NULLIUS_OPTION_DIGITALMATE_VERSION'] = version
+                    with self.assertRaisesRegex(ValueError, 'is not installed'):
+                        driver.digitalmate_source()
+                    (root / '.local' / versions[version]['tested']).write_text(version)
+                    with self.assertRaisesRegex(ValueError, 'needs commit'):
+                        driver.digitalmate_source()
+                    git.return_value.stdout = versions[version]['tested']
+                    self.assertEqual(driver.digitalmate_source(), version)
+                os.environ['NULLIUS_OPTION_DIGITALMATE_VERSION'] = 'latest'
+                with self.assertRaisesRegex(ValueError, 'unknown DigitalMate version'):
+                    driver.digitalmate_source()
 
 
 class Cases(unittest.TestCase):
